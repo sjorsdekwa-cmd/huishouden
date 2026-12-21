@@ -158,9 +158,10 @@
     $('#loginBtn').disabled = true; $('#authErr').hidden = true;
     try { await auth.signInWithPopup(provider); }
     catch (e) {
-      if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].includes(e.code)) {
+      if (e.code === 'auth/operation-not-supported-in-this-environment') {
         try { await auth.signInWithRedirect(provider); return; } catch (e2) { e = e2; }
       }
+      if (e.code === 'auth/popup-blocked') e = { code: 'popup-geblokkeerd: sta pop-ups toe voor deze site' };
       if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') show('Log in met je eigen Google-account.', true, 'Inloggen lukte niet (' + (e.code || e.message) + ').');
     } finally { $('#loginBtn').disabled = false; }
   }
