@@ -124,6 +124,7 @@ form h3{padding-right:52px}
 .auth .err{text-align:center}
 .who{margin:18px 4px 6px;font-size:14px;font-weight:700;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .who button{min-height:40px;padding:0 14px;background:var(--sand);color:var(--g);font-weight:900}
+.linkb{display:inline;min-height:0;padding:0;border-radius:0;background:none;color:var(--g);font-weight:800;text-decoration:underline}
 .skipb{min-height:48px;margin-top:-6px}
 .ghost.skipb{background:var(--okt);border:1px solid rgba(194,152,90,.45);color:#7a5620;font-weight:900}
 .ghost.skipb:active{background:rgba(194,152,90,.28)}
@@ -337,6 +338,16 @@ ul.tl.dn li.t:not(:last-child)::after{background:var(--g2)}
   </div>
 </form></dialog>
 
+<dialog id="idlg"><form id="ifrm" method="dialog">
+  <div class="grab"></div>
+  <button type="button" class="x" data-close aria-label="Sluiten">×</button>
+  <h3>Gegevens overzetten</h3>
+  <p class="shint">Plak hier de gegevens uit de oude app (je krijgt ze van Claude). Dit hoeft maar één keer.</p>
+  <textarea id="i-json" rows="6" placeholder="{&quot;tasks&quot;: …}" style="font:14px/1.4 ui-monospace,monospace;padding:10px;border-radius:14px;border:1px solid var(--line);width:100%"></textarea>
+  <p class="err" id="ierr" hidden></p>
+  <div class="row"><button type="button" class="cancel" data-close>Annuleren</button><button type="submit" class="pri" id="isave">Overzetten</button></div>
+</form></dialog>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -437,7 +448,11 @@ function render(){
   }
 }
 function note(t){$('#msg').innerHTML=t?`<div class="note glass">${t}</div>`:''}
-function got(list){tasks=list||[];loaded=true;note(tasks.length?'':'Nog geen taken. Tik onderin op <b>Nieuwe taak</b> om te beginnen.');render()}
+function got(list){tasks=list||[];loaded=true;note(tasks.length?'':'Nog geen taken. Tik onderin op <b>+ Taak</b> om te beginnen, of <button type="button" class="linkb" id="impBtn">zet de gegevens uit de oude app over</button>.');render()}
+document.addEventListener('click',e=>{if(e.target.id==='impBtn'){$('#ierr').hidden=true;$('#i-json').value='';$('#idlg').showModal()}});
+$('#ifrm').addEventListener('submit',async e=>{e.preventDefault();$('#ierr').hidden=true;let d;
+  try{d=JSON.parse($('#i-json').value.trim())}catch(x){$('#ierr').hidden=false;$('#ierr').textContent='Dit lijkt geen geldige tekst uit de oude app. Plak alles, van { tot }.';return}
+  $('#isave').disabled=true;try{const n=await API.importAll(d);$('#idlg').close();toast(n+' onderdelen overgezet')}catch(x){$('#ierr').hidden=false;$('#ierr').textContent='Overzetten lukte niet ('+(x.code||x.message)+').'}finally{$('#isave').disabled=false}});
 
 let tTimer=null,undoFn=null;
 function toast(msg,undo){
