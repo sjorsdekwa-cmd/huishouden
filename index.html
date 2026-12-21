@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ons huishouden</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Huishouden">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#f3eee5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--ink:#241a14;--mut:#6b5a4e;
+--glass:rgba(255,250,244,.58);--glass2:rgba(255,250,244,.80);--edge:rgba(255,255,255,.65);
+--blur:blur(22px) saturate(170%);
+--s:#2f6694;--st:rgba(47,102,148,.14);
+--d:#b4502f;--dt:rgba(180,80,47,.14);
+--b:#5e6b33;--bt:rgba(94,107,51,.16);
+--dark:rgba(36,26,20,.66);--a:#7a5a3e;--at:rgba(122,90,62,.14)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:#5a4637}
+body{color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;margin:0;overflow-x:clip;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;border-radius:14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+.glass{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25),0 8px 30px rgba(30,20,14,.22)}
+
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:6px;color:#fff;text-shadow:0 2px 14px rgba(20,12,8,.45)}
+h1{font-size:clamp(34px,9vw,44px);font-weight:900;margin:0;line-height:1;letter-spacing:-.02em}
+.hero p{margin:6px 0 0 2px;font-size:16px;font-weight:700;opacity:.92}
+.ring{flex:none;position:relative;width:64px;height:64px;border-radius:50%;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 20px rgba(20,12,8,.25)}
+.ring svg{position:absolute;inset:4px;width:54px;height:54px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.ring .tr{stroke:rgba(255,255,255,.3)}
+.ring .pv{stroke:#fff;transition:stroke-dashoffset .4s}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:900;color:#fff}
+
+.wkrow{display:flex;align-items:center;gap:8px;margin-top:12px}
+.wk{flex:1;display:flex;align-items:center;border-radius:999px;padding:3px}
+.wk button{width:44px;font-size:24px;font-weight:800;border-radius:50%;flex:none}
+.wk div{flex:1;text-align:center;line-height:1.15}
+.wk div b{display:block;font-size:16px;font-weight:900}
+.wk div small{font-size:13px;font-weight:700;color:var(--mut)}
+.now{flex:none;border-radius:999px;padding:0 16px;font-weight:900;background:var(--dark);color:#fff;border:1px solid rgba(255,255,255,.25)}
+
+
+
+section{margin-top:12px;border-radius:26px;padding:4px 10px 10px}
+h2{font-size:20px;font-weight:900;margin:8px 4px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+h2 small{white-space:nowrap;font-size:13px;font-weight:800;color:var(--mut)}
+h2 .badge{font-size:12px;font-weight:900;color:#fff;background:var(--d);border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+h2 button{min-height:32px;padding:0 4px;text-align:left;font-weight:900}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li.t{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.85);border-radius:20px;padding:6px 6px 6px 10px;box-shadow:0 2px 10px rgba(30,20,14,.10)}
+.ck{width:44px;height:44px;min-height:44px;flex:none;border-radius:50%;display:grid;place-items:center;padding:0}
+.ck span{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--c);background:rgba(255,255,255,.6);display:grid;place-items:center;color:#fff;font-weight:900;font-size:17px;transition:background .15s}
+li.done .ck span{background:var(--c)}
+.tt{flex:1;text-align:left;padding:4px 0;display:flex;align-items:center;gap:8px}
+.tt>div{flex:1;display:flex;flex-direction:column}
+.tt .nm{font-weight:800;overflow-wrap:anywhere}
+li.done .tt .nm{text-decoration:line-through;color:var(--mut)}
+.tag{align-self:flex-start;font-style:normal;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--ct);color:var(--c);margin-top:2px}
+.chev{flex:none;color:var(--mut);font-size:22px;font-weight:700;padding:0 6px}
+li.done{opacity:.72}
+.empty{color:var(--mut);font-weight:700;padding:2px 6px 4px;font-size:15px}
+.yay{background:rgba(233,248,238,.88);color:#2f6b45;font-weight:800;border-radius:20px;padding:14px 16px}
+.note{padding:12px 14px;border-radius:18px;margin-top:12px;font-size:15px;font-weight:700}
+
+.lg{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.85);border-radius:18px;padding:9px 12px;border-left:6px solid var(--c)}
+.lg>div{flex:1;display:flex;flex-direction:column}
+.lg .nm{font-weight:800;overflow-wrap:anywhere}
+.lg small{font-size:13px;font-weight:700;color:var(--mut)}
+.age{flex:none;text-align:right;font-weight:900;font-size:14px;line-height:1.15}
+.age.old{color:var(--d)}
+.age.never{color:var(--mut);font-weight:800}
+.srch{width:100%;margin:2px 0 10px;min-height:46px;font-size:16px}
+.last{font-size:14px;font-weight:700;color:var(--mut);margin:-8px 0 0}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 28px));display:grid;grid-template-columns:1fr 1fr auto 1fr;align-items:center;gap:6px;border-radius:30px;padding:6px;z-index:5}
+.tab{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:900;color:var(--mut);border-radius:24px;min-height:54px;justify-content:center}
+.tab svg{width:22px;height:22px}
+.tab[aria-pressed=true]{background:rgba(255,255,255,.9);color:var(--ink);box-shadow:0 2px 8px rgba(30,20,14,.15)}
+.add{display:flex;align-items:center;gap:6px;background:var(--dark);color:#fff;border-radius:24px;padding:0 14px;min-height:54px;font-weight:900;font-size:16px;border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.add b{font-size:26px;line-height:1;font-weight:700}
+
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 40px));display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:20px;background:rgba(36,26,20,.82);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);color:#fff;font-weight:800;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:6;min-height:52px}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast span{flex:1}
+.toast button{background:rgba(255,255,255,.18);border-radius:14px;padding:0 14px;font-weight:900;min-height:40px}
+
+dialog{border:1px solid var(--edge);padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;border-radius:28px 28px 0 0;background:var(--glass2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 -10px 40px rgba(30,20,14,.3)}
+dialog::backdrop{background:rgba(30,20,14,.35)}
+@media(min-width:600px){dialog{margin:auto;border-radius:28px}}
+form{padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:16px}
+.grab{width:40px;height:5px;border-radius:3px;background:rgba(36,26,20,.2);margin:-8px auto 0}
+form h3{margin:0;font-size:22px;font-weight:900}
+.fl{font-weight:900;font-size:14px;display:grid;gap:7px}
+input{font:inherit;font-size:17px;font-weight:700;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.8);color:var(--ink);min-height:50px;width:100%}
+.opts{display:grid;gap:6px}
+.opts button{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);font-weight:800;font-size:15px}
+.opts button[aria-pressed=true]{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:#fff}
+.row{display:flex;gap:8px;align-items:center}
+.pri{flex:1;background:var(--ink);color:#fff;font-weight:900;min-height:52px}
+.pri:disabled{opacity:.5}
+.ghost{background:rgba(255,255,255,.75);font-weight:800;padding:0 18px;min-height:52px}
+.two.one{grid-template-columns:minmax(0,1fr)}
+.cancel{background:var(--sand);color:var(--g);font-weight:900;padding:0 20px;min-height:52px;border:0}
+.cancel:active{background:#ddd2bf}
+form{position:relative}
+form h3{padding-right:52px}
+.x{position:absolute;top:16px;right:14px;width:44px;height:44px;min-height:44px;border-radius:50%;background:var(--sand);color:var(--g);font-size:26px;font-weight:700;line-height:1;padding:0;display:grid;place-items:center}
+.auth{position:fixed;inset:0;z-index:20;background:var(--bgc);display:grid;place-items:center;padding:24px max(24px,env(safe-area-inset-left,0px))}
+.auth>div{max-width:380px;width:100%;text-align:center;display:grid;gap:14px}
+.auth h1{font-size:40px}
+.auth p{margin:0;color:var(--mut);font-weight:700}
+.auth .pri{min-height:54px;font-size:17px}
+.auth .err{text-align:center}
+.who{margin:18px 4px 6px;font-size:14px;font-weight:700;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.who button{min-height:40px;padding:0 14px;background:var(--sand);color:var(--g);font-weight:900}
+.skipb{min-height:48px;margin-top:-6px}
+.ghost.skipb{background:var(--okt);border:1px solid rgba(194,152,90,.45);color:#7a5620;font-weight:900}
+.ghost.skipb:active{background:rgba(194,152,90,.28)}
+li.t.skip{opacity:.6}li.t.skip .ck{visibility:hidden}
+.del{color:#a63d1f;font-weight:900;justify-self:center;padding:0 12px}
+.err{color:#a63d1f;font-size:14px;font-weight:800;margin:0}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:rgba(255,250,244,.9);--glass2:rgba(255,250,244,.97)}}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -10px;padding:2px 10px 4px;scroll-padding-inline:10px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.chipc{flex:0 0 42%;scroll-snap-align:start;background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.85);border-radius:18px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-height:76px;box-shadow:0 2px 10px rgba(30,20,14,.10)}
+.chipc b{font-weight:800;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.chipc small{font-weight:900;font-size:13px;color:var(--d)}
+.chipc small.nv{color:var(--mut)}
+ul.tl li.t{position:relative}
+ul.tl li.t:not(:last-child)::after{content:"";position:absolute;left:31px;bottom:-10px;width:3px;height:10px;border-radius:2px;background:rgba(122,90,62,.55)}
+ul.tl.dn li.t:not(:last-child)::after{background:var(--a)}
+.o2{grid-template-columns:1fr 1fr}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.goal h2{margin-bottom:6px}
+.amt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 4px}
+.amt b{font-size:32px;font-weight:900;letter-spacing:-.01em;line-height:1.1}
+.amt span{font-size:15px;font-weight:700;color:var(--mut)}
+.gbar{height:12px;border-radius:7px;background:rgba(36,26,20,.10);margin:12px 4px 8px;overflow:hidden}
+.gbar i{display:block;height:100%;border-radius:7px;background:var(--a);transition:width .6s ease}
+.gmeta{font-size:14px;font-weight:700;color:var(--mut);margin:0 4px 12px}
+.gmeta.ok{color:#2f6b45}
+.gbar{position:relative}
+.gbar b{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,250,244,.95)}
+ul.subs{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+ul.subs li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:rgba(255,255,255,.5);border-radius:14px;padding:9px 12px}
+ul.subs li i{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(36,26,20,.25);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:14px;color:#fff}
+ul.subs li.ok i{background:#2f6b45;border-color:#2f6b45}
+ul.subs li.cur i{border-color:var(--a)}
+ul.subs .sn{font-weight:800;overflow-wrap:anywhere}
+ul.subs .sn small{display:block;font-size:13px;font-weight:700;color:var(--mut)}
+ul.subs .sa{font-weight:800;font-size:14px;text-align:right;white-space:nowrap}
+ul.subs li.ok .sa{color:#2f6b45}
+ul.subs .mini{grid-column:2/4;height:6px;border-radius:4px;background:rgba(36,26,20,.10);overflow:hidden}
+ul.subs .mini span{display:block;height:100%;background:var(--a);border-radius:4px}
+ul.subs li.rest{background:none;padding-block:2px;color:var(--mut)}
+ul.subs li.rest i{border-style:dashed}
+.sedit{display:grid;gap:8px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px 44px;gap:6px;align-items:center}
+.srow input{min-height:46px;padding:9px 12px}
+.srow button{min-height:46px;background:rgba(255,255,255,.72);font-weight:900;font-size:18px;padding:0}
+.sadd{background:rgba(255,255,255,.55);border:1.5px dashed rgba(36,26,20,.3);font-weight:800;min-height:46px}
+.shint{font-size:13px;font-weight:700;color:var(--mut);margin:0}
+.gacts{display:flex;gap:8px}
+.gacts .pri{flex:1;min-height:48px}
+.gacts .ghost{min-height:48px}
+button{transition:transform .14s ease}
+button:active{transform:scale(.95)}
+@keyframes pulse{0%{outline:2px solid rgba(255,255,255,.95);outline-offset:0}100%{outline:2px solid rgba(255,255,255,0);outline-offset:10px}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+button.pulse{animation:pulse .5s ease-out}
+.ck.pulse{animation:none}
+.ck.pulse span{animation:pop .35s ease-out,pulse .5s ease-out}
+/* ---- Stijl: crème, diepgroen, salie en oker ---- */
+:root{--ink:#1f2b26;--mut:#6e6a60;--bgc:#f3eee5;--card:#fffdf8;--sand:#e9e1d3;--line:#e3dccd;
+--g:#264d45;--g2:#3f6a52;--sage:#8d9b86;--oker:#c2985a;--okt:rgba(194,152,90,.16);
+--a:#3f6a52;--at:rgba(63,106,82,.12);--d:#b0703c;--dark:#264d45;--s:#264d45;--edge:var(--line);--glass2:#fbf8f2}
+html,body{background:var(--bgc)}
+.glass{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 6px 20px rgba(60,50,30,.07)}
+.hero{color:var(--ink);text-shadow:none;padding-top:calc(env(safe-area-inset-top,0px) + 26px)}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;color:var(--g);letter-spacing:-.015em}
+.hero p{color:var(--mut);opacity:1}
+.hero>div:first-child::after{content:"";display:block;width:34px;height:3px;border-radius:2px;background:var(--oker);margin:12px 0 0 2px}
+.ring{background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(60,50,30,.08);-webkit-backdrop-filter:none;backdrop-filter:none}
+.ring .tr{stroke:var(--sand)}.ring .pv{stroke:var(--oker)}.ring b{color:var(--g)}
+h2{color:var(--g)}
+li.t,.lg,.chipc{background:#fff;border:1px solid var(--line);box-shadow:0 2px 8px rgba(60,50,30,.05)}
+.ck span{background:#fff}
+li.done .ck span{background:var(--g2);border-color:var(--g2)}
+.tag{background:var(--sand);color:var(--mut)}
+.chipc small{color:var(--d)}
+.yay{background:rgba(63,106,82,.10);color:var(--g2)}
+.note{color:var(--ink)}
+.wk button{color:var(--g)}
+.now{background:var(--g);border:0}
+.tabs{background:rgba(255,253,248,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(60,50,30,.14)}
+.tab{color:var(--sage)}
+.tab[aria-pressed=true]{background:var(--sand);color:var(--g);box-shadow:none}
+.add{background:var(--oker);border:0;box-shadow:0 6px 16px rgba(194,152,90,.4)}
+.toast{background:rgba(38,77,69,.95)}
+dialog{background:var(--glass2);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -10px 40px rgba(40,35,25,.18)}
+dialog::backdrop{background:rgba(31,43,38,.35)}
+input{background:#fff;border:1px solid var(--line)}
+.opts button,.srow button,.ghost{background:#fff;border:1px solid var(--line)}
+.opts button[aria-pressed=true]{background:var(--g);border-color:var(--g)}
+.pri{background:var(--g)}
+.sadd{background:transparent;border-color:var(--sage);color:var(--g2)}
+.gbar,ul.subs .mini{background:var(--sand)}
+.gbar i{background:var(--g2)}
+.gbar b{background:var(--card)}
+.amt b{color:var(--g)}
+ul.subs li{background:#faf6ee}
+ul.subs li i{border-color:#cfc6b4}
+ul.subs li.cur i{border-color:var(--oker)}
+ul.subs .mini span{background:var(--oker)}
+ul.tl li.t:not(:last-child)::after{background:var(--sage)}
+ul.tl.dn li.t:not(:last-child)::after{background:var(--g2)}
+@keyframes pulse{0%{outline:2px solid rgba(194,152,90,.9);outline-offset:0}100%{outline:2px solid rgba(194,152,90,0);outline-offset:10px}}
+@media(prefers-reduced-motion:reduce){.ck span,.toast{transition:none}button,button.pulse,.ck.pulse span{animation:none!important;transition:none;transform:none!important}}
+</style>
+</head>
+<body>
+<div class="auth" id="auth"><div>
+  <h1>Ons huishouden</h1>
+  <p id="authMsg">Planner laden…</p>
+  <button class="pri" id="loginBtn" hidden>Inloggen met Google</button>
+  <p class="err" id="authErr" hidden></p>
+  <button class="cancel" id="logoutBtn" hidden>Ander account kiezen</button>
+</div></div>
+
+<header class="wrap hero">
+  <div><h1>Ons huishouden</h1><p id="sub">&nbsp;</p></div>
+  <div class="ring" aria-hidden="true"><svg viewBox="0 0 54 54"><circle class="tr" cx="27" cy="27" r="23"/><circle class="pv" id="ringv" cx="27" cy="27" r="23" stroke-dasharray="144.5" stroke-dashoffset="144.5"/></svg><b id="ringt"></b></div>
+</header>
+
+<main class="wrap">
+  <div class="wkrow" id="wkrow">
+    <div class="wk glass">
+      <button id="prev" aria-label="Vorige week">‹</button>
+      <div><b id="wlabel">Deze week</b><small id="wdates"></small></div>
+      <button id="next" aria-label="Volgende week">›</button>
+    </div>
+    <button class="now" id="todayBtn">Deze week</button>
+  </div>
+
+  <div id="msg"></div>
+
+  <div id="weekView"></div>
+  <div id="saveView" hidden>
+    <div id="goals"></div>
+    <section class="glass" id="slogSec" hidden><h2>Laatste wijzigingen</h2><ul id="slogList"></ul></section>
+  </div>
+  <div id="logView" hidden>
+    <section class="glass"><h2>Laatst gedaan <small>per taak</small></h2><input class="srch" id="lsearch" type="search" placeholder="Zoek een taak, bijv. badkamer" autocomplete="off"><ul id="lastList"></ul></section>
+    <section class="glass"><h2>Recent afgevinkt</h2><ul id="recList"></ul></section>
+    <p class="who"><span id="whoami"></span><button id="logout2">Uitloggen</button></p>
+  </div>
+</main>
+
+<nav class="tabs glass" aria-label="Weergave">
+  <button class="tab" data-view="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/></svg>Week</button>
+  <button class="tab" data-view="sparen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>Sparen</button>
+  <button class="add" id="addBtn" aria-label="Nieuwe taak"><b>+</b>Taak</button>
+  <button class="tab" data-view="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Logboek</button>
+</nav>
+
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tundo" hidden>Ongedaan</button></div>
+
+<dialog id="dlg"><form id="frm" method="dialog">
+  <div class="grab"></div>
+  <button type="button" class="x" data-close aria-label="Sluiten zonder opslaan">×</button>
+  <h3 id="ftitle">Nieuwe taak</h3>
+  <p class="last" id="flast" hidden></p>
+  <label class="fl">Wat moet er gebeuren?<input id="f-title" maxlength="80" autocomplete="off" required placeholder="Bijv. stofzuigen"></label>
+  <div class="fl">Hoe vaak?
+    <div class="opts o2" id="f-rep">
+      <button type="button" data-v="0">Eenmalig</button>
+      <button type="button" data-v="1">Elke week</button>
+      <button type="button" data-v="2">Om de week</button>
+      <button type="button" data-v="3">Elke 4 weken</button>
+    </div></div>
+  <button type="button" class="ghost skipb" id="fskip" hidden>Deze week overslaan</button>
+  <p class="err" id="ferr" hidden></p>
+  <div class="row">
+    <button type="button" class="cancel" id="fcancel">Annuleren</button>
+    <button type="submit" class="pri" id="fsave">Opslaan</button>
+  </div>
+  <button type="button" class="del" id="fdel" hidden>Verwijderen</button>
+</form></dialog>
+
+<dialog id="gdlg"><form id="gfrm" method="dialog">
+  <div class="grab"></div>
+  <button type="button" class="x" data-close aria-label="Sluiten zonder opslaan">×</button>
+  <h3 id="gtitle">Nieuw spaardoel</h3>
+  <label class="fl">Waar sparen jullie voor?<input id="g-name" maxlength="60" autocomplete="off" required placeholder="Bijv. vakantie of nieuwe badkamer"></label>
+  <div class="two">
+    <label class="fl">Doelbedrag (€)<input id="g-target" type="number" inputmode="decimal" min="0" step="1" placeholder="5000"></label>
+    <label class="fl" id="g-savedl">Nu gespaard (€)<input id="g-saved" type="number" inputmode="decimal" step="0.01" placeholder="0"></label>
+  </div>
+  <label class="fl">Streefmaand (mag leeg)<input id="g-date" type="month"></label>
+  <div class="fl">Subdoelen (mag leeg)
+    <div class="sedit" id="g-subs"></div>
+    <button type="button" class="sadd" id="g-addsub">+ Subdoel toevoegen</button>
+    <p class="shint" id="g-shint">Bijv. dakkapel € 15.000. Het gespaarde geld vult de subdoelen van boven naar beneden.</p>
+  </div>
+  <p class="err" id="gerr" hidden></p>
+  <div class="row">
+    <button type="button" class="cancel" id="gcancel">Annuleren</button>
+    <button type="submit" class="pri" id="gsave">Opslaan</button>
+  </div>
+  <button type="button" class="del" id="gdel" hidden>Spaardoel verwijderen</button>
+</form></dialog>
+
+<dialog id="ddlg"><form id="dfrm" method="dialog">
+  <div class="grab"></div>
+  <button type="button" class="x" data-close aria-label="Sluiten zonder opslaan">×</button>
+  <h3 id="dgoal">Bedrag bijwerken</h3>
+  <div class="opts o2" id="d-kind">
+    <button type="button" data-v="in">Erbij gezet</button>
+    <button type="button" data-v="out">Eraf gehaald</button>
+  </div>
+  <label class="fl">Bedrag (€)<input id="d-amt" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="250"></label>
+  <p class="err" id="derr" hidden></p>
+  <div class="row">
+    <button type="button" class="cancel" id="dcancel">Annuleren</button>
+    <button type="submit" class="pri" id="dsave">Opslaan</button>
+  </div>
+</form></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const MON=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-n+3);const f=new Date(Date.UTC(t.getUTCFullYear(),0,4));return 1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7)};
+const weeksBetween=(a,b)=>Math.round((parse(b)-parse(a))/6048e5);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const run=(fn,...a)=>Promise.resolve().then(()=>API[fn](...a));
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+
+const thisWeek=()=>ymd(monday(new Date()));
+let week=thisWeek();
+let tasks=[];let loaded=false;let busy=0;
+let view=['log','sparen'].includes(store('hh-view'))?store('hh-view'):'week';
+const WD=['zo','ma','di','wo','do','vr','za'];
+const pts=s=>{const m=String(s||'').match(/(\d+)-(\d+)-(\d+) (\d+):(\d+)/);return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]):null};
+function ago(d){const t=new Date();const a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),b=new Date(d.getFullYear(),d.getMonth(),d.getDate());const n=Math.round((a-b)/864e5);
+  if(n<=0)return 'vandaag';if(n===1)return 'gisteren';if(n<14)return n+' dagen geleden';if(n<60)return Math.round(n/7)+' weken geleden';return Math.round(n/30)+' maanden geleden'}
+const stamp=d=>WD[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+let logRecent=null;let lq='';
+async function loadLog(){try{logRecent=await run('getLog');if(view==='log')render()}catch(e){}}
+let edit=null;let fRep=0;let delArm=false;
+
+const doneWeeks=t=>Object.keys(t.done||{}).filter(k=>t.done[k]).sort();
+const carried=t=>!(+t.repeat)&&!doneWeeks(t).length&&week>t.week;
+function visible(t){
+  const r=+t.repeat||0;
+  if(t.week>week)return false;
+  if(!r){const dw=doneWeeks(t);return dw.length?dw[0]===week:week<=(t.week>thisWeek()?t.week:thisWeek())}
+  const n=weeksBetween(t.week,week);
+  return r===1||n%(r===3?4:2)===0;
+}
+const isDone=t=>!!(t.done&&t.done[week]);
+const isSkip=t=>!!(+t.repeat&&t.skip&&t.skip[week]);
+const EVERY=[0,7,14,28];
+const sortT=(a,b)=>isDone(a)-isDone(b)||String(a.title).localeCompare(String(b.title));
+
+function item(t){
+  const r=+t.repeat;const d=isDone(t);
+  return `<li class="t${d?' done':''}${isSkip(t)?' skip':''}" style="--c:var(--a);--ct:var(--at)"><button class="ck" data-ck="${esc(t.id)}" aria-label="${d?'Markeer als niet klaar':'Markeer als klaar'}: ${esc(t.title)}"><span>${d?'✓':''}</span></button><button class="tt" data-ed="${esc(t.id)}" aria-label="Aanpassen: ${esc(t.title)}"><div><span class="nm">${esc(t.title)}</span><em class="tag">${isSkip(t)?'overgeslagen deze week':r===1?'elke week':r===2?'om de week':r===3?'elke 4 weken':carried(t)?'doorgeschoven uit week '+isoWeek(parse(t.week)):'eenmalig'}</em></div><span class="chev" aria-hidden="true">›</span></button></li>`;
+}
+function emptyMsg(all){
+  if(all.length&&all.every(isDone))return '<li class="yay">Alles klaar. Lekker gewerkt!</li>';
+  if(all.length)return '<li class="empty">Niets voor deze selectie.</li>';
+  return '<li class="empty">Nog niets voor deze week.</li>';
+}
+
+function render(){
+  const mon=parse(week);const sun=addDays(mon,6);const isThis=week===thisWeek();
+  $('#wlabel').textContent=isThis?'Deze week':'Week '+isoWeek(mon);
+  $('#wdates').textContent=mon.getDate()+' '+MON[mon.getMonth()]+' t/m '+sun.getDate()+' '+MON[sun.getMonth()];
+  $('#todayBtn').hidden=isThis;
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+  $('#weekView').hidden=view!=='week';$('#saveView').hidden=view!=='sparen';$('#msg').hidden=view!=='week';
+  $('#addBtn').lastChild.textContent=view==='sparen'?'Doel':'Taak';$('#logView').hidden=view!=='log';
+  $('#wkrow').hidden=view!=='week';
+  const all=tasks.filter(visible),wk=all.filter(t=>!isSkip(t)),skipped=all.filter(isSkip);
+  {const tot=wk.length,dn=wk.filter(isDone).length,op=tot-dn;
+   $('#sub').textContent=!loaded?'\u00a0':!tot?'Nog geen taken deze week':op?`Nog ${op} ${op===1?'taak':'taken'} open ${isThis?'deze week':'in week '+isoWeek(mon)}`:'Alles klaar, lekker gewerkt!';
+   $('#ringv').style.strokeDashoffset=String(144.5*(1-(tot?dn/tot:0)));$('#ringt').textContent=tot?Math.round(dn/tot*100)+'%':'';}
+  if(view==='sparen'){
+    if(!sav){$('#goals').innerHTML='<div class="note glass">Spaardoelen laden…</div>';$('#slogSec').hidden=true;return}
+    const g=sav.goals;
+    {const ts=g.reduce((a,x)=>a+x.saved,0),tt=g.reduce((a,x)=>a+x.target,0);
+     $('#sub').textContent=g.length?`Samen ${eur(Math.round(ts*100)/100)} gespaard${tt?' van '+eur(tt):''}`:'Nog geen spaardoelen';
+     $('#ringv').style.strokeDashoffset=String(144.5*(1-(tt?Math.min(1,ts/tt):0)));$('#ringt').textContent=tt?Math.round(Math.min(1,ts/tt)*100)+'%':'';}
+    $('#goals').innerHTML=g.length?g.map(goalCard).join(''):'<section class="glass"><h2>Sparen</h2><p class="gmeta">Nog geen spaardoel. Tik onderin op <b>+ Doel</b> om er een te maken, bijvoorbeeld voor een vakantie of de verbouwing.</p></section>';
+    const lg=sav.log.slice(0,8);$('#slogSec').hidden=!lg.length;
+    $('#slogList').innerHTML=lg.map(e=>{const d=pts(e.at);const gg=g.find(x=>x.id===e.id);
+      return `<li class="lg" style="--c:var(--a)"><div><span class="nm">${esc(gg?gg.name:e.name)}</span><small>${d?esc(stamp(d)):''} · door ${esc(e.by)}</small></div><span class="age" style="color:${e.change<0?'var(--d)':'#2f6b45'}">${e.change>0?'+':''}${esc(eur(e.change))}</span></li>`}).join('');
+  }else if(view==='log'){
+    if(!loaded){$('#lastList').innerHTML='';return}
+    const q=lq.trim().toLowerCase();
+    const list=tasks.filter(t=>(!q||String(t.title).toLowerCase().includes(q)))
+      .map(t=>({t,d:t.last?pts(t.last.at):null})).sort((a,b)=>(a.d?a.d:0)-(b.d?b.d:0));
+    $('#lastList').innerHTML=list.length?list.map(({t,d})=>{const n=d?Math.round((Date.now()-d)/864e5):0;
+      return `<li class="lg" style="--c:var(--a)"><div><span class="nm">${esc(t.title)}</span><small>${d?esc(stamp(d))+' · door '+esc(t.last.by):'Nog nooit afgevinkt'}</small></div><span class="age${!d?' never':n>=14?' old':''}">${d?esc(ago(d)):'nooit'}</span></li>`}).join(''):'<li class="empty">Geen taken gevonden.</li>';
+    $('#recList').innerHTML=logRecent===null?'<li class="empty">Laden…</li>':logRecent.length?logRecent.slice(0,25).map(e=>{const d=pts(e.at);
+      return `<li class="lg" style="--c:var(--a)"><div><span class="nm">${esc(e.title)}</span><small>door ${esc(e.by)}</small></div><span class="age">${d?esc(stamp(d)):''}</span></li>`}).join(''):'<li class="empty">Nog niets afgevinkt sinds het logboek bestaat.</li>';
+  }else{
+    if(!loaded){$('#weekView').innerHTML='';return}
+    const open=wk.filter(t=>!isDone(t)).sort(sortT),done=wk.filter(isDone).sort(sortT);
+    const att=isThis?tasks.filter(t=>+t.repeat&&!isSkip(t)&&!isDone(t)).map(t=>({t,d:t.last?pts(t.last.at):null})).filter(x=>(Date.now()-(x.d||parse(x.t.week)))/864e5>=EVERY[+x.t.repeat]+3).sort((a,b)=>(a.d||0)-(b.d||0)).slice(0,8):[];
+    const strip=att.length?`<section class="glass"><h2><span>Aandacht nodig</span><small>langst niet gedaan</small></h2><div class="strip">${att.map(({t,d})=>`<button class="chipc" data-ed="${esc(t.id)}"><b>${esc(t.title)}</b><small class="${d?'':'nv'}">${d?esc(ago(d)):'nog nooit afgevinkt'}</small></button>`).join('')}</div></section>`:'';
+    $('#weekView').innerHTML=`<section class="glass"><h2><span>Te doen${open.length?`<span class="badge" style="background:var(--a)">${open.length}</span>`:''}</span></h2><ul class="${open.length>1?'tl':''}">${open.length?open.map(item).join(''):emptyMsg(wk)}</ul></section>`
+      +strip
+      +(done.length?`<section class="glass"><h2><span>Klaar</span><small>${done.length} van ${wk.length}</small></h2><ul class="${done.length>1?'tl dn':''}">${done.map(item).join('')}</ul></section>`:'')
+      +(skipped.length?`<section class="glass"><h2><span>Overgeslagen</span><small>deze week niet</small></h2><ul>${skipped.map(item).join('')}</ul></section>`:'');
+  }
+}
+function note(t){$('#msg').innerHTML=t?`<div class="note glass">${t}</div>`:''}
+function got(list){tasks=list||[];loaded=true;note(tasks.length?'':'Nog geen taken. Tik onderin op <b>Nieuwe taak</b> om te beginnen.');render()}
+
+let tTimer=null,undoFn=null;
+function toast(msg,undo){
+  $('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').hidden=!undo;
+  $('#toast').classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>{$('#toast').classList.remove('on');undoFn=null},undo?5000:2500);
+}
+$('#tundo').onclick=()=>{const f=undoFn;undoFn=null;$('#toast').classList.remove('on');if(f)f()};
+
+const eur=v=>{const r=Math.round(v)===v;return new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',minimumFractionDigits:r?0:2,maximumFractionDigits:r?0:2}).format(v)};
+let sav=null;
+async function loadSav(){try{sav=await run('getSavings');if(view==='sparen')render()}catch(e){if(view==='sparen')note('De spaardoelen konden niet laden. Herlaad de pagina.')}}
+function subState(g){let c=0;return (g.subs||[]).map(x=>{const st=c;c+=x.amount;const have=Math.max(0,Math.min(x.amount,g.saved-st));return {...x,end:c,have,ok:g.saved>=c-0.005}})}
+function ticks(g){const tot=Math.max(g.target,(g.subs||[]).reduce((a,x)=>a+x.amount,0));if(!tot)return '';
+  return subState(g).slice(0,-1).filter(x=>x.end<tot).map(x=>`<b style="left:${x.end/tot*100}%"></b>`).join('')}
+function subList(g){const ss=subState(g);if(!ss.length)return '';const nowI=ss.findIndex(x=>!x.ok);
+  const sum=ss.length?ss[ss.length-1].end:0,rest=Math.round((g.target-sum)*100)/100;
+  return `<ul class="subs">${ss.map((x,i)=>{const now=i===nowI;
+    return `<li class="${x.ok?'ok':now?'cur':''}"><i>${x.ok?'\u2713':''}</i><span class="sn">${esc(x.name)}${now&&x.have>0?`<small>nog ${esc(eur(Math.round((x.amount-x.have)*100)/100))} te gaan</small>`:''}</span><span class="sa">${x.ok?'gehaald':now&&x.have>0?esc(eur(Math.round(x.have*100)/100))+' van '+esc(eur(x.amount)):esc(eur(x.amount))}</span>${now&&x.have>0?`<div class="mini"><span style="width:${x.have/x.amount*100}%"></span></div>`:''}</li>`}).join('')}${rest>0?`<li class="rest"><i></i><span class="sn">Nog niet verdeeld</span><span class="sa">${esc(eur(rest))}</span></li>`:''}</ul>`}
+function goalCard(g){
+  if(!g.target&&g.subs&&g.subs.length)g={...g,target:g.subs.reduce((t,x)=>t+x.amount,0)};
+  const p=g.target?Math.min(100,g.saved/g.target*100):0,rest=Math.max(0,Math.round((g.target-g.saved)*100)/100),done=g.target>0&&rest<=0;
+  let meta=done?'Doel bereikt!':g.target?`Nog ${eur(rest)} te gaan`:'Geen doelbedrag ingesteld';
+  if(g.date&&!done&&g.target){const[y,m]=g.date.split('-').map(Number);const n=new Date();const mo=(y-n.getFullYear())*12+(m-1-n.getMonth())+1;
+    meta+=mo>0?` · ${eur(Math.ceil(rest/mo))} per maand tot en met ${MON[m-1]} ${y}`:` · streefmaand ${MON[m-1]} ${y} is voorbij`}
+  return `<section class="glass goal"><h2><span>${esc(g.name)}</span><small>${g.target?Math.round(p)+'%':''}</small></h2><div class="amt"><b>${esc(eur(g.saved))}</b>${g.target?`<span>van ${esc(eur(g.target))}</span>`:''}</div><div class="gbar"><i style="width:${p}%${done?';background:#2f6b45':''}"></i>${ticks(g)}</div><p class="gmeta${done?' ok':''}">${esc(meta)}</p>${subList(g)}<div class="gacts"><button class="pri" data-dep="${esc(g.id)}">Bedrag bijwerken</button><button class="ghost" data-goal="${esc(g.id)}">Aanpassen</button></div></section>`;
+}
+function pulse(b){if(!b)return;b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled)pulse(b)},{passive:true});
+document.addEventListener('animationend',e=>{const b=e.target.closest&&e.target.closest('button.pulse');if(b&&(e.target===b||e.animationName==='pulse'))b.classList.remove('pulse')});
+
+async function toggle(t,v,quiet){
+  const wkKey=week;
+  t.done={...(t.done||{}),[wkKey]:v};render();pulse(document.querySelector(`[data-ck="${CSS.escape(t.id)}"]`));
+  if(!quiet)toast(v?`“${t.title}” afgevinkt`:`“${t.title}” weer open`,()=>toggle(t,!v,true));
+  busy++;try{got(await run('setDone',t.id,wkKey,v));loadLog()}catch(err){t.done[wkKey]=!v;render();toast('Afvinken lukte niet. Probeer het opnieuw.')}finally{busy--}
+}
+
+const dlg=$('#dlg');
+function mark(id,v){document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)))}
+function open(t){
+  edit=t||null;delArm=false;$('#ferr').hidden=true;$('#fsave').disabled=false;
+  $('#ftitle').textContent=t?'Taak aanpassen':'Nieuwe taak';
+  $('#f-title').value=t?t.title:'';
+  const ld=t&&t.last?pts(t.last.at):null;$('#flast').hidden=!t;$('#flast').textContent=ld?`Laatst gedaan: ${ago(ld)} (${stamp(ld)}, door ${t.last.by})`:'Nog nooit afgevinkt';
+  fRep=t?(+t.repeat||0):0;
+  mark('f-rep',fRep);
+  $('#fskip').hidden=!(t&&+t.repeat&&visible(t)&&!isDone(t));$('#fskip').textContent=t&&isSkip(t)?'Toch deze week doen':'Deze week overslaan';
+  $('#fdel').hidden=!t;$('#fdel').textContent=t&&+t.repeat?'Taak verwijderen (alle weken)':'Taak verwijderen';
+  dlg.showModal();
+}
+function showErr(){$('#ferr').hidden=false;$('#ferr').textContent='Opslaan lukte niet. Probeer het opnieuw.';$('#fsave').disabled=false}
+$('#f-rep').onclick=e=>{const b=e.target.closest('button');if(b){fRep=+b.dataset.v;mark('f-rep',fRep)}};
+$('#fcancel').onclick=()=>dlg.close();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#fskip').onclick=async()=>{const t=edit,v=!isSkip(t),wkKey=week;t.skip={...(t.skip||{}),[wkKey]:v};dlg.close();render();
+  toast(v?`“${t.title}” overgeslagen voor deze week`:`“${t.title}” staat weer op de lijst`);
+  busy++;try{got(await run('setSkip',t.id,wkKey,v))}catch(err){t.skip[wkKey]=!v;render();toast('Overslaan lukte niet. Probeer het opnieuw.')}finally{busy--}};
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('#fdel').onclick=async()=>{
+  if(!delArm){delArm=true;$('#fdel').textContent='Zeker weten? Tik nog een keer';return}
+  const name=edit.title;busy++;
+  try{got(await run('deleteTask',edit.id));dlg.close();toast(`“${name}” verwijderd`)}catch(e){showErr()}finally{busy--}
+};
+$('#frm').addEventListener('submit',async e=>{
+  e.preventDefault();const title=$('#f-title').value.trim();if(!title)return;
+  const data={id:edit?edit.id:'',title,repeat:fRep};
+  if(!edit)data.week=week;
+  else if(data.repeat&&!+edit.repeat&&week<edit.week)data.week=week;
+  const wasEdit=!!edit;
+  $('#fsave').disabled=true;busy++;
+  try{got(await run('saveTask',data));dlg.close();toast(wasEdit?'Taak opgeslagen':`“${title}” toegevoegd`)}catch(err){showErr()}finally{busy--}
+});
+
+const gdlg=$('#gdlg'),ddlg=$('#ddlg');let gEdit=null,gArm=false,dGoal=null,dKind='in';
+function openGoal(g){gEdit=g||null;gArm=false;$('#gerr').hidden=true;$('#gsave').disabled=false;
+  $('#gtitle').textContent=g?'Spaardoel aanpassen':'Nieuw spaardoel';$('#g-name').value=g?g.name:'';$('#g-target').value=g&&g.target?g.target:'';
+  $('#g-saved').value=g?g.saved:'';$('#g-savedl').hidden=!!g;$('#g-savedl').parentNode.classList.toggle('one',!!g);$('#g-date').value=g?g.date:'';$('#g-subs').innerHTML='';(g&&g.subs||[]).forEach(x=>addSub(x));subHint();$('#gdel').hidden=!g;$('#gdel').textContent='Spaardoel verwijderen';gdlg.showModal()}
+function openDep(g){dGoal=g;dKind='in';mark('d-kind',dKind);$('#derr').hidden=true;$('#dsave').disabled=false;$('#dgoal').textContent=g.name;$('#d-amt').value='';ddlg.showModal();setTimeout(()=>$('#d-amt').focus(),50)}
+function addSub(x){const d=document.createElement('div');d.className='srow';
+  d.innerHTML=`<input class="s-name" maxlength="50" autocomplete="off" placeholder="Bijv. dakkapel" aria-label="Naam subdoel"><input class="s-amt" type="number" inputmode="decimal" min="0" step="1" placeholder="15000" aria-label="Bedrag subdoel in euro"><button type="button" class="s-up" aria-label="Omhoog">\u2191</button><button type="button" class="s-del" aria-label="Subdoel verwijderen">\u00d7</button>`;
+  if(x){d.querySelector('.s-name').value=x.name;d.querySelector('.s-amt').value=x.amount}$('#g-subs').append(d);return d}
+function readSubs(){return [...document.querySelectorAll('#g-subs .srow')].map(r=>({name:r.querySelector('.s-name').value.trim(),amount:parseFloat(r.querySelector('.s-amt').value)||0})).filter(x=>x.name&&x.amount>0)}
+function subHint(){const s=readSubs(),sum=s.reduce((a,x)=>a+x.amount,0),t=parseFloat($('#g-target').value)||0;
+  $('#g-target').placeholder=sum?String(sum):'5000';
+  $('#g-shint').textContent=!s.length?'Bijv. dakkapel \u20ac 15.000. Het gespaarde geld vult de subdoelen van boven naar beneden.':`Samen ${eur(sum)}${!t?', dat wordt het doelbedrag':t<sum?', meer dan het doelbedrag van '+eur(t):t>sum?', nog '+eur(t-sum)+' niet verdeeld':''}. Bovenste subdoel wordt eerst gevuld.`}
+$('#g-addsub').onclick=()=>{addSub().querySelector('.s-name').focus()};
+$('#g-subs').onclick=e=>{const r=e.target.closest('.srow');if(!r)return;
+  if(e.target.closest('.s-del')){r.remove();subHint()}else if(e.target.closest('.s-up')&&r.previousElementSibling)r.parentNode.insertBefore(r,r.previousElementSibling)};
+$('#g-subs').oninput=subHint;$('#g-target').addEventListener('input',subHint);
+$('#d-kind').onclick=e=>{const b=e.target.closest('button');if(b){dKind=b.dataset.v;mark('d-kind',dKind)}};
+$('#gcancel').onclick=()=>gdlg.close();$('#dcancel').onclick=()=>ddlg.close();
+[gdlg,ddlg].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+$('#gfrm').addEventListener('submit',async e=>{e.preventDefault();const name=$('#g-name').value.trim();if(!name)return;
+  const data={id:gEdit?gEdit.id:'',name,target:parseFloat($('#g-target').value)||0,saved:parseFloat($('#g-saved').value)||0,date:$('#g-date').value||'',subs:readSubs()};
+  const was=!!gEdit;$('#gsave').disabled=true;busy++;
+  try{sav=await run('saveGoal',data);gdlg.close();render();toast(was?'Spaardoel opgeslagen':`Spaardoel “${name}” toegevoegd`)}catch(err){$('#gerr').hidden=false;$('#gerr').textContent='Opslaan lukte niet. Probeer het opnieuw.';$('#gsave').disabled=false}finally{busy--}});
+$('#gdel').onclick=async()=>{if(!gArm){gArm=true;$('#gdel').textContent='Zeker weten? Tik nog een keer';return}
+  const name=gEdit.name;busy++;try{sav=await run('deleteGoal',gEdit.id);gdlg.close();render();toast(`“${name}” verwijderd`)}catch(e){$('#gerr').hidden=false;$('#gerr').textContent='Verwijderen lukte niet.'}finally{busy--}};
+$('#dfrm').addEventListener('submit',async e=>{e.preventDefault();const a=Math.abs(parseFloat($('#d-amt').value)||0);if(!a)return;
+  const amt=dKind==='out'?-a:a;$('#dsave').disabled=true;busy++;
+  try{const before=subState(dGoal).filter(x=>x.ok).length;sav=await run('addDeposit',dGoal.id,amt);ddlg.close();render();
+    const ng=sav.goals.find(x=>x.id===dGoal.id),hit=ng?subState(ng).filter(x=>x.ok):[];
+    toast(hit.length>before?`Subdoel “${hit[hit.length-1].name}” gehaald!`:`${amt>0?'+':'-'}${eur(a)} ${amt>0?'bij':'van'} “${dGoal.name}”`)}catch(err){$('#derr').hidden=false;$('#derr').textContent='Opslaan lukte niet. Probeer het opnieuw.';$('#dsave').disabled=false}finally{busy--}});
+document.addEventListener('click',e=>{
+  const dep=e.target.closest('[data-dep]'),gl=e.target.closest('[data-goal]');
+  if(dep||gl){const g=sav&&sav.goals.find(x=>x.id===(dep||gl).dataset[dep?'dep':'goal']);if(g)(dep?openDep:openGoal)(g);return}
+  const ck=e.target.closest('[data-ck]'),ed=e.target.closest('[data-ed]');
+  if(ed){const t=tasks.find(x=>x.id===ed.dataset.ed);if(t)open(t);return}
+  if(ck){const t=tasks.find(x=>x.id===ck.dataset.ck);if(t)toggle(t,!isDone(t))}
+});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;store('hh-view',view);render();scrollTo({top:0});if(view==='log')loadLog();if(view==='sparen')loadSav()});
+$('#lsearch').oninput=e=>{lq=e.target.value;render()};
+if(view==='log')loadLog();
+if(view==='sparen')loadSav();
+$('#addBtn').onclick=()=>view==='sparen'?openGoal(null):open(null);
+const shift=n=>{week=ymd(addDays(parse(week),7*n));render()};
+$('#prev').onclick=()=>shift(-1);$('#next').onclick=()=>shift(1);
+$('#todayBtn').onclick=()=>{week=thisWeek();render()};
+
+render();note('Planner laden…');
+window.__startApp=()=>{$('#whoami').textContent='Ingelogd als '+API.me();
+  API.listen({tasks:l=>{if(!busy)got(l)},sav:s=>{sav=s;if(view==='sparen')render()},log:l=>{logRecent=l;if(view==='log')render()},
+    err:()=>note('De planner kon niet laden. Controleer je verbinding en herlaad de pagina.')})};
+if(window.__authed)window.__startApp();
+}
+</script>
+</body>
+</html>
