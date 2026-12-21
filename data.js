@@ -148,32 +148,40 @@
 
   /* ---------- inloggen ---------- */
   const $ = s => document.querySelector(s);
-  const provider = new firebase.auth.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
   function show(msg, login, err, logout) {
     $('#auth').hidden = false; $('#authMsg').textContent = msg;
     $('#loginBtn').hidden = !login; $('#authErr').hidden = !err; $('#authErr').textContent = err || ''; $('#logoutBtn').hidden = !logout;
   }
-  async function login() {
-    $('#loginBtn').disabled = true; $('#authErr').hidden = true;
-    try { await auth.signInWithPopup(provider); }
-    catch (e) {
-      if (e.code === 'auth/operation-not-supported-in-this-environment') {
-        try { await auth.signInWithRedirect(provider); return; } catch (e2) { e = e2; }
-      }
-      if (e.code === 'auth/popup-blocked') e = { code: 'popup-geblokkeerd: sta pop-ups toe voor deze site' };
-      if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') show('Log in met je eigen Google-account.', true, 'Inloggen lukte niet (' + (e.code || e.message) + ').');
-    } finally { $('#loginBtn').disabled = false; }
+  /* Inloggen via een volledige doorverwijzing naar Google en terug naar deze pagina.
+     Geen pop-up en geen opslag bij een ander domein nodig, dus dit werkt ook in Safari
+     en als app op het beginscherm. */
+  const CLIENT_ID = '777570712490-uvm4rpl7d23qqng2ve60ccjrtktvaakm.apps.googleusercontent.com';
+  const BACK = location.origin + location.pathname.replace(/index\.html$/, '');
+  function login() {
+    const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    try { sessionStorage.setItem('hh-nonce', nonce); } catch (e) {}
+    const q = new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: BACK, response_type: 'id_token', scope: 'openid email profile', nonce, state: nonce, prompt: 'select_account' });
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + q.toString());
   }
+  (function finishLogin() {
+    if (!location.hash || location.hash.indexOf('id_token=') < 0 && location.hash.indexOf('error=') < 0) return;
+    const h = new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null, '', BACK);
+    if (h.get('error')) { if (h.get('error') !== 'access_denied') setTimeout(() => show('Log in met je eigen Google-account.', true, 'Inloggen lukte niet (' + h.get('error') + ').'), 0); return; }
+    let ok = true; try { ok = h.get('state') === sessionStorage.getItem('hh-nonce'); sessionStorage.removeItem('hh-nonce'); } catch (e) {}
+    if (!ok) { setTimeout(() => show('Log in met je eigen Google-account.', true, 'Inloggen verlopen, probeer het opnieuw.'), 0); return; }
+    show('Inloggen\u2026', false);
+    auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(h.get('id_token')))
+      .catch(e => show('Log in met je eigen Google-account.', true, 'Inloggen lukte niet (' + (e.code || e.message) + ').'));
+  })();
   document.addEventListener('DOMContentLoaded', () => {
     $('#loginBtn').onclick = login;
     $('#logoutBtn').onclick = () => auth.signOut();
     $('#logout2').onclick = () => auth.signOut();
   });
-  auth.getRedirectResult().catch(e => show('Log in met je eigen Google-account.', true, 'Inloggen lukte niet (' + (e.code || e.message) + ').'));
   let started = false;
   auth.onAuthStateChanged(u => {
-    if (!u) { if (started) location.reload(); else show('Log in met je eigen Google-account.', true); return; }
+    if (!u) { if (started) location.reload(); else if ($('#authMsg').textContent.indexOf('Inloggen') !== 0) show('Log in met je eigen Google-account.', true); return; }
     if (!ALLOWED.includes(email()) || !u.emailVerified) { show('Deze planner is alleen voor Sjors en Dana. Je bent ingelogd als ' + email() + '.', false, '', true); return; }
     $('#auth').hidden = true;
     if (!started) { started = true; window.__authed = true; if (window.__startApp) window.__startApp(); }
